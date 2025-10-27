@@ -8,8 +8,10 @@ PY_TO_RS = {
     "None": "()",
 }
 
+
 def py_to_rust_type(py_type: str) -> str:
     return PY_TO_RS.get(py_type, "PyObject")
+
 
 def gen_func(node: ast.FunctionDef) -> str:
     args = []
@@ -29,25 +31,26 @@ fn {node.name}({args_str}) -> {ret_type} {{
 }}
 """
 
+
 def generate_bindings(src: str) -> str:
     tree = ast.parse(src)
     funcs = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
     func_defs = "\n".join(gen_func(f) for f in funcs)
     register_funcs = "".join(
-        f'm.add_function(wrap_pyfunction!({f.name}, m)?)?;\n'
-        for f in funcs
+        f"m.add_function(wrap_pyfunction!({f.name}, m)?)?;\n" for f in funcs
     )
     return f"""
-use pyo3::prelude::*;
+        use pyo3::prelude::*;
+        
+        {func_defs}
+        
+        #[pymodule]
+        fn arxlang(m: &Bound<'_, PyModule>) -> PyResult<()> {{
+            {register_funcs}
+            Ok(())
+        }}
+    """
 
-{func_defs}
-
-#[pymodule]
-fn mybindings(_py: Python, m: &PyModule) -> PyResult<()> {{
-    {register_funcs}
-    Ok(())
-}}
-"""
 
 if __name__ == "__main__":
     with open("bindings_src.py") as f:

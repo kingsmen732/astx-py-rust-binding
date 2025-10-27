@@ -1,0 +1,54 @@
+groups:
+  build:
+    env:
+      GROUP_ENV: group_value
+    tasks:
+      dev:
+        help: Run maturin development build
+        hooks:
+          pre-run:
+            - task: utils.clean
+        run: |
+          uv run gen_bindings.py
+          maturin develop
+      prod:
+        help: Run maturin production build
+        hooks:
+          pre-run:
+            - task: utils.clean
+        run: |
+          uv run gen_bindings.py
+          maturin build --release
+  setup:
+    env:
+      SETUP_ENV: setup_value
+    tasks:
+      install:
+        help: Install project dependencies
+        run: |
+          uv pip install -r requirements.txt
+      test:
+        help: Run tests
+        run: |
+          uv pytest tests/
+  utils:
+    env:
+      UTILS_ENV: utils_value
+    tasks:
+      clean:
+        help: Clean build artifacts
+        run: |
+          rm -rf build/ dist/ *.egg-info __pycache__/ target/
+          cargo clean 
+      check-env:
+        help: Check if conda env or venv is active
+        run: |
+            uv python -c "import sys; assert sys.prefix != sys.base_prefix, 'No virtual environment detected!'"
+            # check if conda astx env is active
+            uv python -c "import sys; assert 'conda' in sys.prefix, 'No conda environment detected!'"
+      deactivate-venv:
+        help: Deactivate any active uv virtual environment
+        run: |
+          if [ -n "$VIRTUAL_ENV" ]; then
+            deactivate
+          fi
