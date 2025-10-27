@@ -43,7 +43,7 @@ use pyo3::prelude::*;
 {func_defs}
 
 #[pymodule]
-fn mybindings(_py: Python, m: &PyModule) -> PyResult<()> {{
+fn arxlang(m: &Bound<'_, PyModule>) -> PyResult<()> {{
     {register_funcs}
     Ok(())
 }}

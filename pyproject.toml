@@ -11,6 +11,15 @@ classifiers = [
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: Implementation :: PyPy",
 ]
-dependencies = []
+dependencies = [
+    "makim>=1.6.4",
+    "maturin>=1.9.6",
+]
 [tool.maturin]
 features = ["pyo3/extension-module"]
+module-name = "arxlang"
+
+# Configure uv to use the system/conda Python environment
+# instead of creating its own virtual environment (.venv)
+[tool.uv]
+managed = false
