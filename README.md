@@ -18,7 +18,7 @@ This project allows you to:
 
 - **Python**: 3.8 or higher
 - **Rust**: Latest stable version
-- **Maturin**: Python package for building Rust extensions
+- **uv**: Modern Python package manager (recommended) or pip
 
 ## Installation
 
@@ -29,10 +29,15 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source $HOME/.cargo/env
 ```
 
-### 2. Install Maturin
+### 2. Install uv (Recommended)
 
 ```bash
-pip install maturin
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Or using pip:
+```bash
+pip install uv
 ```
 
 ### 3. Clone the Repository
@@ -41,6 +46,14 @@ pip install maturin
 git clone https://github.com/sanjay7178/astx-py-rust-binding.git
 cd astx-py-rust-binding
 ```
+
+### 4. Set Up the Environment
+
+```bash
+uv sync
+```
+
+This will create a virtual environment and install all dependencies.
 
 ## Usage
 
@@ -99,13 +112,18 @@ fn greet(name: String) -> String {
 For development (installs in current environment):
 
 ```bash
-maturin develop
+uv run maturin develop
+```
+
+Or using pip in the uv environment:
+```bash
+uv pip install -e .
 ```
 
 For production (creates a wheel file):
 
 ```bash
-maturin build --release
+uv run maturin build --release
 ```
 
 ### Step 5: Use in Python
@@ -163,10 +181,10 @@ The generator automatically converts Python type hints to Rust types:
 ## Development Workflow
 
 1. Add/modify function signatures in `bindings_src.py`
-2. Run `python gen_bindings.py` to generate Rust stubs
+2. Run `uv run python gen_bindings.py` to generate Rust stubs
 3. Implement Rust logic in `src/lib.rs`
-4. Build with `maturin develop`
-5. Test in Python
+4. Build with `uv run maturin develop` or `uv pip install -e .`
+5. Test in Python using `uv run python main.py`
 6. Repeat as needed
 
 ## How It Works
@@ -208,7 +226,8 @@ import arxlang  # Not 'mybindings' or 'Python'
 
 - Ensure Rust is installed: `rustc --version`
 - Update Rust: `rustup update`
-- Clean build: `cargo clean && maturin develop`
+- Clean build: `cargo clean && uv run maturin develop`
+- Reset environment: `rm -rf .venv && uv sync`
 
 ### Type Conversion Issues
 
@@ -224,9 +243,14 @@ PY_TO_RS = {
 
 ### Maturin Not Found
 
-Install maturin in your environment:
+Add maturin as a dependency:
 ```bash
-pip install maturin
+uv add --dev maturin
+```
+
+Or install it temporarily:
+```bash
+uv pip install maturin
 ```
 
 ## Extending the Generator

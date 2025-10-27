@@ -12,12 +12,13 @@ For more information, check the official documentation:
 https://packaging.python.org/en/latest/discussions/src-layout-vs-flat-layout/
 
 In addition, you should know that to build our package we use
-[Poetry](https://python-poetry.org/), it's a Python package management tool that
+[uv](https://docs.astral.sh/uv/), a modern Python package management tool that
 simplifies the process of building and publishing Python packages. It allows us
-to easily manage dependencies, virtual environments and package versions. Poetry
-also includes features such as dependency resolution, lock files and publishing
-to PyPI. Overall, Poetry streamlines the process of managing Python packages,
-making it easier for us to create and share our code with others.
+to easily manage dependencies, virtual environments and package versions with
+extreme speed. uv includes features such as dependency resolution, lock files,
+and is compatible with PyPI. Overall, uv streamlines the process of managing
+Python packages, making it easier and faster for us to create and share our code
+with others.
 
 Contributions are welcome, and they are greatly appreciated! Every little bit
 helps, and credit will always be given.
@@ -77,11 +78,26 @@ $ cd astx/
 
 3.  Create a new virtual environment and install your local copy into that:
 
+**Option A: Using uv (Recommended)**
+
+```bash
+# Install uv if you haven't already
+$ curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Sync the environment
+$ uv sync
+
+# Activate the virtual environment (optional, uv run handles this automatically)
+$ source .venv/bin/activate
+```
+
+**Option B: Using Conda**
+
 ```bash
 # note: you can use mamba or conda or micromamba
 $ mamba env create --file conda/dev.yaml
 $ conda activate astx
-$ poetry install
+$ uv sync
 ```
 
 4.  Create a branch for local development:
@@ -91,12 +107,17 @@ $ git checkout -b name-of-your-bugfix-or-feature
 # Now you can make your changes locally.
 ```
 
-5.  When you’re done making changes, check that your changes pass the linter and
+5.  When you're done making changes, check that your changes pass the linter and
     the tests:
 
 ```bash
-$ makim tests.linter
-$ makim tests.unit
+$ uv run makim tests.linter
+$ uv run makim tests.unit
+```
+
+Note: If you don't have `makim` installed, you can add it:
+```bash
+$ uv add --dev makim
 ```
 
 6.  Commit your changes and push your branch to GitHub:

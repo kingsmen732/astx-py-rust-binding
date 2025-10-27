@@ -15,9 +15,8 @@ fn greet(name: String) -> String {
 
 
 #[pymodule]
-fn mybindings(_py: Python, m: &PyModule) -> PyResult<()> {
+fn mybindings(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(add, m)?)?;
-m.add_function(wrap_pyfunction!(greet, m)?)?;
-
+    m.add_function(wrap_pyfunction!(greet, m)?)?;
     Ok(())
 }
